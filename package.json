@@ -2,13 +2,23 @@
   "name": "mone",
   "version": "1.0.0",
   "private": true,
-  "description": "mOne - Merahi Village farming and community app",
+  "description": "mOne - Merahi Village digital companion (PWA + Android + Cloudflare Worker)",
   "scripts": {
+    "serve": "npx serve www",
+    "test": "node --test tests/*.test.mjs",
+    "check:security": "node tests/static_security_check.mjs",
+    "check:sql": "python3 tests/db_check.py",
+    "check": "npm run check:security && npm run test && npm run check:sql",
+    "dev:worker": "npx wrangler dev",
+    "db:migrate:local": "npx wrangler d1 migrations apply DB --local",
+    "db:migrate:preview": "npx wrangler d1 migrations apply DB --env preview --remote",
+    "db:migrate:prod": "npx wrangler d1 migrations apply DB --env production --remote",
+    "deploy:preview": "npx wrangler deploy --env preview",
+    "deploy:prod": "npx wrangler deploy --env production",
     "android:add": "npx cap add android",
     "android:sync": "npx cap sync android",
     "android:open": "npx cap open android",
-    "android:run": "npx cap run android",
-    "serve": "npx serve www"
+    "android:run": "npx cap run android"
   },
   "dependencies": {
     "@capacitor/core": "^7.4.3"

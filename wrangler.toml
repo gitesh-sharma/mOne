@@ -1,0 +1,98 @@
+# Dedicated Cloudflare Worker deployment for mOne.
+# IMPORTANT: Do NOT attach this Worker to the existing Merahi Village GitHub Pages domain.
+# Use a dedicated hostname (e.g. mone.<your-domain>) or *.workers.dev subdomain.
+
+name = "mone-app"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "./www"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/admin", "/admin/*"]
+
+[vars]
+ENVIRONMENT = "local"
+ENABLE_CLOUD_AI = "false"
+ENABLE_ADMIN_API = "false"
+ENABLE_PUBLIC_SUBMISSIONS = "false"
+ENABLE_TURNSTILE = "false"
+GEMINI_MODEL = "gemini-2.5-flash"
+AI_MAX_IMAGE_BYTES = "2097152"
+AI_RATE_LIMIT_PER_MIN = "6"
+API_RATE_LIMIT_PER_MIN = "60"
+ALLOWED_ORIGINS = "http://localhost:8787,https://localhost,capacitor://localhost"
+
+# Uncomment after running: npx wrangler d1 create mone-db-preview (and mone-db-prod)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "mone-db-local"
+# database_id = "REPLACE_WITH_D1_DATABASE_ID"
+# migrations_dir = "database/migrations"
+
+# Uncomment after running: npx wrangler r2 bucket create mone-media-preview (and mone-media-prod)
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "mone-media-local"
+
+[observability]
+enabled = true
+
+[env.preview]
+name = "mone-app-preview"
+workers_dev = true
+
+[env.preview.vars]
+ENVIRONMENT = "preview"
+ENABLE_CLOUD_AI = "false"
+ENABLE_ADMIN_API = "false"
+ENABLE_PUBLIC_SUBMISSIONS = "false"
+ENABLE_TURNSTILE = "true"
+GEMINI_MODEL = "gemini-2.5-flash"
+AI_MAX_IMAGE_BYTES = "2097152"
+AI_RATE_LIMIT_PER_MIN = "6"
+API_RATE_LIMIT_PER_MIN = "60"
+ALLOWED_ORIGINS = "https://mone-app-preview.YOUR_SUBDOMAIN.workers.dev,https://localhost,capacitor://localhost"
+
+# [[env.preview.d1_databases]]
+# binding = "DB"
+# database_name = "mone-db-preview"
+# database_id = "REPLACE_WITH_PREVIEW_D1_ID"
+# migrations_dir = "database/migrations"
+
+# [[env.preview.r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "mone-media-preview"
+
+[env.production]
+name = "mone-app-prod"
+workers_dev = false
+
+# After attaching your dedicated subdomain in Cloudflare DNS (NOT the main Merahi website):
+# routes = [
+#   { pattern = "mone.YOUR_DOMAIN.com", custom_domain = true }
+# ]
+
+[env.production.vars]
+ENVIRONMENT = "production"
+ENABLE_CLOUD_AI = "false"
+ENABLE_ADMIN_API = "false"
+ENABLE_PUBLIC_SUBMISSIONS = "false"
+ENABLE_TURNSTILE = "true"
+GEMINI_MODEL = "gemini-2.5-flash"
+AI_MAX_IMAGE_BYTES = "2097152"
+AI_RATE_LIMIT_PER_MIN = "6"
+API_RATE_LIMIT_PER_MIN = "60"
+ALLOWED_ORIGINS = "https://mone.YOUR_DOMAIN.com,https://localhost,capacitor://localhost"
+
+# [[env.production.d1_databases]]
+# binding = "DB"
+# database_name = "mone-db-prod"
+# database_id = "REPLACE_WITH_PROD_D1_ID"
+# migrations_dir = "database/migrations"
+
+# [[env.production.r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "mone-media-prod"

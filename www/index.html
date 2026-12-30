@@ -1,17 +1,654 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#166534"><meta name="description" content="mOne — Merahi Village farming, weather, market and community app"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css"><title>mOne — Merahi Village</title></head><body><div class="app"><header class="top glass"><div class="toprow"><div class="brand"><img src="icon.svg" class="brand-logo" alt="Merahi Village logo"><div><h1>mOne</h1><small>Merahi Village • Kheti & Community</small></div></div><button class="icon-btn" onclick="showPage('about')" aria-label="About">ⓘ</button></div></header><main>
-<section id="home" class="page active"><div class="hero"><h2>मेरही के खेत, मौसम और गाँव — एक ही जगह</h2><p>Farming tools, crop guidance, local weather, village information and community notices.</p><div class="stats"><div class="stat"><b>~1,829</b><span>Residents</span></div><div class="stat"><b>2.58 km²</b><span>Area</span></div><div class="stat"><b>291</b><span>Households</span></div><div class="stat"><b>63%</b><span>Literacy</span></div></div></div><div class="section-title"><h3>🌾 Kheti Tools</h3><span>Offline + Online</span></div><div class="grid">
-<div class="card glass" onclick="showPage('scan')"><div class="ico">📷</div><h4>Crop Scan</h4><p>Photo से pest, disease या deficiency analysis.</p></div><div class="card glass" onclick="showPage('weather')"><div class="ico">🌦️</div><h4>Weather</h4><p>Merahi forecast, rain and farming alerts.</p></div><div class="card glass" onclick="showPage('field')"><div class="ico">📐</div><h4>Field & Calculators</h4><p>GPS boundary, area, fertilizer and water tools.</p></div><div class="card glass" onclick="showPage('market')"><div class="ico">📈</div><h4>Mandi Prices</h4><p>Market resources and daily price board.</p></div><div class="card glass" onclick="showPage('calendar')"><div class="ico">🗓️</div><h4>Crop Calendar</h4><p>सowing से harvest तक offline timeline.</p></div><div class="card glass" onclick="showPage('notices')"><div class="ico">📢</div><h4>Scheme Board</h4><p>Panchayat notices and farmer schemes.</p></div></div>
-<div class="section-title"><h3>🏡 Merahi</h3><span>Village information</span></div><div class="grid"><div class="card glass" onclick="showPage('places')"><div class="ico">📍</div><h4>Places</h4><p>Merahi और nearby places.</p></div><div class="card glass" onclick="showPage('social')"><div class="ico">▶️</div><h4>Social Corner</h4><p>Blog, YouTube, Facebook & Instagram.</p></div><div class="card glass" onclick="showPage('emergency')"><div class="ico">🚨</div><h4>Emergency</h4><p>High-priority community broadcasts.</p></div><div class="card glass" onclick="showPage('contact')"><div class="ico">☎️</div><h4>Contact</h4><p>Village email, map and directions.</p></div></div></section>
-<section id="scan" class="page"><div class="back"><button onclick="showPage('home')">← Home</button><b>Crop Scan</b></div><div class="panel glass"><h3>🌿 AI Crop & Plant Doctor</h3><p class="muted">Clear leaf/plant photo लें. Gemini vision will return an observation, possible issue, confidence, treatment and prevention. AI advice should be verified with a local agriculture expert before chemical use.</p><div class="photo-box"><input id="cropFile" type="file" accept="image/*" capture="environment" onchange="previewCrop(event)"><img id="cropPreview" class="preview" alt="Crop preview"></div><div class="row" style="margin-top:12px"><button class="secondary" onclick="saveGeminiKey()">🔑 Gemini API Key</button><button class="primary" onclick="scanCrop()">🔍 Analyze</button></div><div id="scanResult" class="list" style="margin-top:12px"></div></div></section>
-<section id="weather" class="page"><div class="back"><button onclick="showPage('home')">← Home</button><b>Merahi Weather</b></div><div class="panel glass"><div class="row"><div><h3>🌦️ Live Weather</h3><p class="muted">Merahi • Open-Meteo</p></div><button class="secondary" onclick="loadWeather()">↻ Refresh</button></div><div id="weatherNow" class="weather-now"></div><h4>7-day outlook</h4><div id="forecast" class="forecast"></div><div id="weatherAlert" class="list" style="margin-top:12px"></div></div></section>
-<section id="field" class="page"><div class="back"><button onclick="showPage('home')">← Home</button><b>Field & Calculators</b></div><div class="panel glass"><h3>📍 GPS Field Boundary</h3><p class="muted">Walk around the field and add GPS points. Area is calculated on-device.</p><div class="row"><button class="primary" onclick="startGPS()">＋ Add GPS Point</button><button class="secondary" onclick="clearGPS()">Clear</button></div><p id="gpsStatus" class="muted"></p><div id="gpsPoints" class="list"></div><div id="fieldArea" class="list"></div></div><div class="panel glass"><h3>🧮 Fertilizer Calculator</h3><input id="areaHa" class="field" type="number" step="0.01" placeholder="Field area (hectare)"><input id="rateKg" class="field" type="number" step="0.1" placeholder="Recommended fertilizer (kg/ha)" style="margin-top:8px"><button class="primary" style="margin-top:8px" onclick="calcFertilizer()">Calculate</button><div id="fertResult" class="list" style="margin-top:10px"></div></div><div class="panel glass"><h3>💧 Water Calculator</h3><input id="waterArea" class="field" type="number" step="0.01" placeholder="Area (hectare)"><input id="waterMm" class="field" type="number" step="1" placeholder="Water depth (mm)" style="margin-top:8px"><button class="primary" style="margin-top:8px" onclick="calcWater()">Calculate</button><div id="waterResult" class="list" style="margin-top:10px"></div></div></section>
-<section id="market" class="page"><div class="back"><button onclick="showPage('home')">← Home</button><b>Mandi & Market</b></div><div class="panel glass"><h3>📈 Market Price Board</h3><p class="muted">Official market resources are linked here. A future backend can normalize daily API data into the app.</p><div id="marketList" class="list"></div></div></section>
-<section id="calendar" class="page"><div class="back"><button onclick="showPage('home')">← Home</button><b>Dynamic Crop Calendar</b></div><div class="panel glass"><div class="tabs" id="cropTabs"></div><div id="calendarBody"></div></div></section>
-<section id="places" class="page"><div class="back"><button onclick="showPage('home')">← Home</button><b>Places</b></div><div class="panel glass"><p class="muted">Offline village place directory. Maps open only when requested.</p><div id="placesList" class="list"></div></div></section>
-<section id="notices" class="page"><div class="back"><button onclick="showPage('home')">← Home</button><b>Panchayat & Scheme Board</b></div><div class="panel glass"><h3>📢 Public Notices</h3><div id="noticeList" class="list"></div></div></section>
-<section id="emergency" class="page"><div class="back"><button onclick="showPage('home')">← Home</button><b>Emergency Broadcast</b></div><div class="panel glass"><h3>🚨 High Priority</h3><p class="muted">Community broadcast feed. Critical information should always be cross-checked with official emergency services.</p><div id="broadcastList" class="list"></div><button class="secondary" style="margin-top:12px" onclick="requestNotifications()">🔔 Enable notifications</button></div></section>
-<section id="social" class="page"><div class="back"><button onclick="showPage('home')">← Home</button><b>Social Corner</b></div><div class="panel glass"><div class="list"><a class="list-item" href="https://merahi-village.github.io/blog/" target="_blank"><h4>📝 Merahi Blog</h4><p>Village, farming and green living articles.</p></a><a class="list-item" href="https://www.youtube.com/" target="_blank"><h4>▶️ YouTube</h4><p>Village videos and films.</p></a><a class="list-item" href="https://www.facebook.com/" target="_blank"><h4>f Facebook</h4><p>Community social updates.</p></a><a class="list-item" href="https://www.instagram.com/" target="_blank"><h4>◎ Instagram</h4><p>Photos and short updates.</p></a></div></div></section>
-<section id="about" class="page"><div class="back"><button onclick="showPage('home')">← Home</button><b>About Merahi</b></div><div class="panel glass"><h2>मेरही • Merahi</h2><p>A farming village in Hasanpura block, Siwan district, Bihar. The app's offline profile is based on the Merahi Village information platform.</p><div id="aboutFacts" class="list"></div></div></section>
-<section id="contact" class="page"><div class="back"><button onclick="showPage('home')">← Home</button><b>Contact</b></div><div class="panel glass"><h3>☎️ Merahi Village Community</h3><p>Merahi, Hasanpura, Siwan, Bihar – 841240, India</p><p><a href="mailto:merahivillage@gmail.com">merahivillage@gmail.com</a></p><div class="mapbox"><iframe loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=84.398%2C26.067%2C84.410%2C26.077&layer=mapnik&marker=26.0720443%2C84.4041343"></iframe></div><p><a class="primary" style="display:inline-block;text-decoration:none;margin-top:10px" target="_blank" href="https://www.google.com/maps/search/?api=1&query=26.0720443,84.4041343">Open directions</a></p></div></section>
-<section id="legal" class="page"><div class="back"><button onclick="showPage('home')">← Home</button><b>Legal</b></div><div class="panel glass"><h3>Privacy Policy</h3><p>mOne is designed as an offline-first community app. It does not require a user account. Crop images are sent to the configured AI provider only when you choose Crop Scan. GPS coordinates are used locally for field measurement.</p><h3>Terms</h3><p>Use the app responsibly. Government scheme, market, weather and emergency information can change. External services have their own terms and policies.</p><h3>Disclaimer</h3><p>mOne provides informational agricultural assistance tools, not professional medical, veterinary, agronomic, legal or financial advice. Verify treatment, dosage, eligibility, emergency instructions and market prices with authoritative sources before acting.</p></div></section>
-</main><footer>© 2026 Merahi Village • mOne • Managed by Sharmaji Technology Media</footer><nav class="nav glass"><button onclick="showPage('home')" class="active"><span class="ni">⌂</span>Home</button><button onclick="showPage('scan')"><span class="ni">🌿</span>Kheti</button><button onclick="showPage('weather')"><span class="ni">☁</span>Weather</button><button onclick="showPage('places')"><span class="ni">📍</span>Places</button><button onclick="showPage('notices')"><span class="ni">📢</span>Board</button></nav></div><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en" data-theme="light" data-text-size="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#166534">
+  <meta name="description" content="mOne — Guest-first Merahi Village digital companion for places, farming tools, weather, crop calendar and village notices.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.open-meteo.com; frame-src https://www.openstreetmap.org; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>mOne — Merahi Village Digital Companion</title>
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+  <div class="app">
+    <header class="top glass">
+      <div class="toprow">
+        <div class="brand">
+          <img src="icon.svg" class="brand-logo" alt="mOne Merahi Village logo" width="42" height="42">
+          <div>
+            <h1 class="brand-title">mOne</h1>
+            <small class="brand-sub" id="brandSub">Merahi • Siwan, Bihar</small>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="chip-btn" id="langToggle" aria-label="Switch language between English and Hindi">हिन्दी</button>
+          <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+          <button type="button" class="icon-btn" data-nav="about" aria-label="About Merahi Village">ⓘ</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="mainContent" tabindex="-1">
+      <div id="offlineBanner" class="offline-banner hidden" role="status" aria-live="polite">
+        You are offline. Cached village info, crop calendar, drafts and calculators remain usable.
+      </div>
+
+      <!-- HOME -->
+      <section id="home" class="page active" aria-label="Home">
+        <div class="hero">
+          <h2 id="heroTitle">मेरही के खेत, मौसम और गाँव — एक ही जगह</h2>
+          <p id="heroDesc">Verified-first village discovery, offline farming calculators, crop calendar, weather and community notices — no mandatory login.</p>
+          <div class="stats" id="homeStats"></div>
+          <p class="hero-note" id="heroStatsNote">Status: Draft figures — awaiting local Census / Panchayat verification.</p>
+        </div>
+
+        <form id="globalSearchForm" class="search-bar" role="search">
+          <label for="globalSearchInput" class="sr-only">Search places, plants, tools, notices</label>
+          <input id="globalSearchInput" class="field" type="search" maxlength="80" placeholder="Search places, plants, tools…">
+          <button type="submit" class="primary">Search</button>
+        </form>
+        <div id="globalSearchResults" class="list search-results" aria-live="polite"></div>
+
+        <div class="section-title">
+          <h3 id="secKheti">🌾 Kheti &amp; Useful Tools</h3>
+          <span>Offline-first</span>
+        </div>
+        <div class="grid">
+          <button type="button" class="card" data-nav="scan">
+            <span class="ico" aria-hidden="true">📷</span>
+            <h4>Plant Scanner</h4>
+            <p>Hybrid scan preview, EXIF-safe photo check &amp; offline plant guide.</p>
+          </button>
+          <button type="button" class="card" data-nav="farming">
+            <span class="ico" aria-hidden="true">🌱</span>
+            <h4>Smart Farming</h4>
+            <p>Crop plan drafts, offline calendar &amp; field reminders.</p>
+          </button>
+          <button type="button" class="card" data-nav="tools">
+            <span class="ico" aria-hidden="true">🧮</span>
+            <h4>Useful Tools</h4>
+            <p>Area converter, water, seed, fertilizer, GPS &amp; expenses.</p>
+          </button>
+          <button type="button" class="card" data-nav="weather">
+            <span class="ico" aria-hidden="true">🌦️</span>
+            <h4>Weather</h4>
+            <p>Merahi forecast, rain probability &amp; freshness timestamp.</p>
+          </button>
+          <button type="button" class="card" data-nav="market">
+            <span class="ico" aria-hidden="true">📈</span>
+            <h4>Mandi Resources</h4>
+            <p>Official AGMARKNET, e-NAM &amp; Bihar horticulture links.</p>
+          </button>
+          <button type="button" class="card" data-nav="calendar">
+            <span class="ico" aria-hidden="true">🗓️</span>
+            <h4>Crop Calendar</h4>
+            <p>बुवाई (Sowing) से कटाई (Harvest) तक offline timeline.</p>
+          </button>
+        </div>
+
+        <div class="section-title">
+          <h3 id="secVillage">🏡 Merahi Village Connect</h3>
+          <span>Honest status</span>
+        </div>
+        <div class="grid">
+          <button type="button" class="card" data-nav="explore">
+            <span class="ico" aria-hidden="true">📍</span>
+            <h4>Explore Merahi</h4>
+            <p>Local places directory with source &amp; verification status.</p>
+          </button>
+          <button type="button" class="card" data-nav="notices">
+            <span class="ico" aria-hidden="true">📢</span>
+            <h4>Scheme Board</h4>
+            <p>Official government portals &amp; village notice board.</p>
+          </button>
+          <button type="button" class="card" data-nav="emergency">
+            <span class="ico" aria-hidden="true">🚨</span>
+            <h4>Emergency</h4>
+            <p>112 / 108 numbers &amp; future live broadcast feed.</p>
+          </button>
+          <button type="button" class="card" data-nav="social">
+            <span class="ico" aria-hidden="true">▶️</span>
+            <h4>Social Corner</h4>
+            <p>Verified Merahi Blog &amp; pending social links.</p>
+          </button>
+          <button type="button" class="card" data-nav="contact">
+            <span class="ico" aria-hidden="true">☎️</span>
+            <h4>Contact &amp; Map</h4>
+            <p>Village email, grievance contact &amp; click-to-load map.</p>
+          </button>
+          <button type="button" class="card" data-nav="legal">
+            <span class="ico" aria-hidden="true">🛡️</span>
+            <h4>Privacy &amp; Legal</h4>
+            <p>Plain-language privacy notice, disclaimers &amp; terms.</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- EXPLORE -->
+      <section id="explore" class="page" aria-label="Explore Merahi">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">Explore Merahi</h2>
+        </div>
+        <div class="panel">
+          <p class="muted">Offline village directory. Every entry shows its source and verification status. No fabricated GPS pins are displayed.</p>
+          <label for="placesFilter" class="sr-only">Filter places</label>
+          <input id="placesFilter" class="field" type="search" maxlength="60" placeholder="Filter places (school, mandir, health)…">
+          <div id="placesList" class="list mt-md"></div>
+        </div>
+      </section>
+
+      <!-- PLANT SCANNER -->
+      <section id="scan" class="page" aria-label="AI Plant Scanner">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">AI Plant Scanner</h2>
+        </div>
+        <div class="panel">
+          <span class="pill pill-info">Hybrid Architecture</span>
+          <span class="pill pill-warn" id="cloudAiBadge">Cloud AI: Backend pending</span>
+          <h3>🌿 Crop &amp; Plant Doctor</h3>
+          <p class="muted">For your security, mOne never asks you to enter a Gemini API key in the app. Cloud scans route through a dedicated Cloudflare Worker with secret storage, rate limits, and bot protection.</p>
+          <div class="list-item callout-warning mt-sm">
+            <b>Safety Disclaimer</b>
+            <p>AI plant identification is an estimate and can be wrong. NEVER use it alone to decide if a plant is edible, medicinal, or toxic. Confirm with a local agriculture expert before any chemical spray.</p>
+          </div>
+          <div class="photo-box mt-md">
+            <label for="cropFile" class="field-label">Take or choose a leaf/plant photo (JPEG, PNG, or WebP • max 5 MB)</label>
+            <input id="cropFile" class="photo-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+            <p class="small-note">Photos are resized locally before upload, automatically removing EXIF/GPS location tags.</p>
+            <img id="cropPreview" class="preview hidden" alt="Selected plant photo preview">
+            <button type="button" id="clearPhotoBtn" class="secondary mt-sm hidden">Remove photo</button>
+          </div>
+          <label class="consent-row" for="scanConsent">
+            <input type="checkbox" id="scanConsent">
+            <span>I understand my resized photo (no EXIF/GPS metadata) will be sent to mOne's Cloudflare Worker and Cloud AI provider only for analysis, and will not be retained long-term.</span>
+          </label>
+          <div class="row mt-md">
+            <button type="button" id="scanBtn" class="primary">🔍 Analyze (Cloud AI)</button>
+            <button type="button" id="offlineScanInfoBtn" class="secondary">📦 Offline AI status</button>
+          </div>
+          <div id="scanResult" class="list mt-md" aria-live="polite"></div>
+        </div>
+
+        <div class="panel">
+          <h3>📚 Curated Plant Library (Offline Fallback)</h3>
+          <p class="muted">Works right now with zero internet and zero photo upload. Draft notes — awaiting KVK citations.</p>
+          <label for="plantSearch" class="sr-only">Search plant library</label>
+          <input id="plantSearch" class="field" type="search" maxlength="60" placeholder="Search paddy, wheat, neem, tulsi, mustard…">
+          <div id="plantLibraryList" class="list mt-md"></div>
+        </div>
+      </section>
+
+      <!-- SMART FARMING -->
+      <section id="farming" class="page" aria-label="Smart Farming">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">Smart Farming</h2>
+        </div>
+        <div class="panel">
+          <span class="pill">Guest Local Drafts</span>
+          <h3>🌾 Crop Plan Draft Builder</h3>
+          <p class="muted">Drafts are saved ONLY on this device — nothing is silently uploaded.</p>
+          <form id="draftForm">
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="draftFieldName">Field name</label>
+                <input id="draftFieldName" class="field" type="text" maxlength="60" required placeholder="e.g. North Plot">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="draftCrop">Crop</label>
+                <select id="draftCrop" class="select-field">
+                  <option value="Paddy (धान)">Paddy (धान)</option>
+                  <option value="Wheat (गेहूँ)">Wheat (गेहूँ)</option>
+                  <option value="Mustard (सरसों)">Mustard (सरसों)</option>
+                  <option value="Vegetables (सब्ज़ी)">Vegetables (सब्ज़ी)</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="draftSeason">Season</label>
+                <select id="draftSeason" class="select-field">
+                  <option value="Kharif">Kharif</option>
+                  <option value="Rabi">Rabi</option>
+                  <option value="Zaid">Zaid</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="draftSowingDate">Planned sowing date</label>
+                <input id="draftSowingDate" class="field" type="date">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="draftArea">Area</label>
+                <input id="draftArea" class="field" type="number" step="0.01" min="0.01" max="10000" placeholder="e.g. 0.5">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="draftUnit">Unit</label>
+                <select id="draftUnit" class="select-field">
+                  <option value="acre">Acre</option>
+                  <option value="hectare">Hectare</option>
+                  <option value="sqm">Sq. metre</option>
+                  <option value="bigha">Bigha (local)</option>
+                  <option value="katha">Katha (local)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="draftNotes">Irrigation / soil notes</label>
+              <input id="draftNotes" class="field" type="text" maxlength="160" placeholder="Optional notes">
+            </div>
+            <button type="submit" class="primary mt-md">Save Local Draft</button>
+          </form>
+          <div id="draftList" class="list mt-md"></div>
+        </div>
+
+        <div class="panel">
+          <div class="row">
+            <h3>🗓️ Offline Crop Calendar</h3>
+            <button type="button" class="secondary" data-nav="calendar">Open full view</button>
+          </div>
+          <p class="muted">Quick links to farming calculators and seasonal timelines.</p>
+          <div class="row mt-sm">
+            <button type="button" class="primary" data-nav="tools">Open Calculators &amp; GPS</button>
+            <button type="button" class="secondary" data-nav="weather">Check Weather</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- USEFUL TOOLS -->
+      <section id="tools" class="page" aria-label="Useful Farming Tools">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">Useful Tools</h2>
+        </div>
+
+        <div class="panel">
+          <span class="pill">Estimate only</span>
+          <h3>📍 GPS Field Boundary</h3>
+          <p class="muted">Location is requested only when you press "Add GPS Point". Data stays on your device. Not a legal land survey.</p>
+          <div class="row row-start mt-sm">
+            <button type="button" id="gpsAddBtn" class="primary">＋ Add GPS Point</button>
+            <button type="button" id="gpsUndoBtn" class="secondary">↶ Undo Last</button>
+            <button type="button" id="gpsClearBtn" class="danger-btn">Clear</button>
+          </div>
+          <p id="gpsStatus" class="muted mt-sm" aria-live="polite"></p>
+          <div id="fieldArea" class="list mt-sm"></div>
+          <div id="gpsPoints" class="list mt-sm"></div>
+        </div>
+
+        <div class="panel">
+          <h3>📐 Land Area Converter</h3>
+          <p class="muted">Standard units (sq.m, sq.ft, acre, hectare) are exact. Bigha/Katha varies across Bihar districts — enter your local land-record value below.</p>
+          <form id="areaConvForm">
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="convValue">Area value</label>
+                <input id="convValue" class="field" type="number" step="0.001" min="0.001" max="100000000" required placeholder="e.g. 1">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="convUnit">From unit</label>
+                <select id="convUnit" class="select-field">
+                  <option value="acre">Acre</option>
+                  <option value="hectare">Hectare</option>
+                  <option value="sqm">Sq. metre</option>
+                  <option value="sqft">Sq. feet</option>
+                  <option value="bigha">Bigha (local factor required)</option>
+                  <option value="katha">Katha (local factor required)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="localBighaSqm">Local 1 Bigha in sq.m (optional)</label>
+                <input id="localBighaSqm" class="field" type="number" step="0.01" min="1" max="100000" placeholder="Verify from local record">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="localKathaPerBigha">Katha per Bigha (optional)</label>
+                <input id="localKathaPerBigha" class="field" type="number" step="1" min="1" max="100" placeholder="e.g. 20 (verify locally)">
+              </div>
+            </div>
+            <button type="submit" class="primary mt-md">Convert Area</button>
+          </form>
+          <div id="convResult" class="list mt-sm" aria-live="polite"></div>
+        </div>
+
+        <div class="panel">
+          <h3>🧮 Fertilizer Quantity Calculator</h3>
+          <p class="muted">No default chemical prescription is assumed. Enter the soil-test-based rate recommended by an authorized agriculture advisor.</p>
+          <form id="fertForm">
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="areaHa">Field area (hectare)</label>
+                <input id="areaHa" class="field" type="number" step="0.01" min="0.01" max="10000" required placeholder="e.g. 0.5">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="rateKg">Recommended rate (kg/ha)</label>
+                <input id="rateKg" class="field" type="number" step="0.1" min="0.1" max="5000" required placeholder="From soil test / advisor">
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fertSource">Recommendation source (optional note)</label>
+              <input id="fertSource" class="field" type="text" maxlength="100" placeholder="e.g. Soil Health Card / KVK Siwan">
+            </div>
+            <button type="submit" class="primary mt-md">Calculate</button>
+          </form>
+          <div id="fertResult" class="list mt-sm" aria-live="polite"></div>
+        </div>
+
+        <div class="panel">
+          <h3>🌱 Seed Rate Calculator</h3>
+          <form id="seedForm">
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="seedAreaHa">Field area (hectare)</label>
+                <input id="seedAreaHa" class="field" type="number" step="0.01" min="0.01" max="10000" required placeholder="e.g. 0.5">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="seedMinKg">Min rate (kg/ha)</label>
+                <input id="seedMinKg" class="field" type="number" step="0.1" min="0.1" max="2000" required placeholder="From verified source">
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="seedMaxKg">Max rate (kg/ha, optional)</label>
+              <input id="seedMaxKg" class="field" type="number" step="0.1" min="0.1" max="2000" placeholder="Optional upper range">
+            </div>
+            <button type="submit" class="primary mt-md">Calculate Seed Range</button>
+          </form>
+          <div id="seedResult" class="list mt-sm" aria-live="polite"></div>
+        </div>
+
+        <div class="panel">
+          <h3>💧 Irrigation Water Volume</h3>
+          <p class="muted">Formula: litres = area (ha) × depth (mm) × 10,000. Assumes uniform flat application (excludes seepage/evaporation losses).</p>
+          <form id="waterForm">
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="waterArea">Area (hectare)</label>
+                <input id="waterArea" class="field" type="number" step="0.01" min="0.01" max="10000" required placeholder="e.g. 0.5">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="waterMm">Water depth (mm)</label>
+                <input id="waterMm" class="field" type="number" step="1" min="1" max="2000" required placeholder="e.g. 50">
+              </div>
+            </div>
+            <button type="submit" class="primary mt-md">Calculate Water</button>
+          </form>
+          <div id="waterResult" class="list mt-sm" aria-live="polite"></div>
+        </div>
+
+        <div class="panel">
+          <div class="row">
+            <h3>📒 Farm Expense Notes (Local)</h3>
+            <button type="button" id="exportExpensesBtn" class="secondary">⬇ Export CSV</button>
+          </div>
+          <p class="muted">Stored only on your device. CSV export protects against spreadsheet formula injection.</p>
+          <form id="expenseForm">
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="expName">Item</label>
+                <input id="expName" class="field" type="text" maxlength="60" required placeholder="e.g. Seeds, diesel">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="expDate">Date</label>
+                <input id="expDate" class="field" type="date">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="expQty">Quantity</label>
+                <input id="expQty" class="field" type="number" step="0.01" min="0.01" max="100000" required placeholder="e.g. 2">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="expRate">Rate (₹)</label>
+                <input id="expRate" class="field" type="number" step="0.01" min="0" max="10000000" required placeholder="e.g. 450">
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="expNotes">Notes</label>
+              <input id="expNotes" class="field" type="text" maxlength="100" placeholder="Optional">
+            </div>
+            <button type="submit" class="primary mt-md">Add Expense</button>
+          </form>
+          <div id="expenseSummary" class="list mt-md"></div>
+        </div>
+      </section>
+
+      <!-- WEATHER -->
+      <section id="weather" class="page" aria-label="Merahi Weather">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">Merahi Weather</h2>
+        </div>
+        <div class="panel">
+          <div class="row">
+            <div>
+              <h3>🌦️ Forecast (Informational)</h3>
+              <p class="muted" id="weatherMeta">Merahi (26.07°N, 84.40°E) • Loading…</p>
+            </div>
+            <button type="button" id="weatherRefreshBtn" class="secondary">↻ Refresh</button>
+          </div>
+          <div id="weatherNow" class="weather-now" aria-live="polite"></div>
+          <h4 class="mt-md">7-day outlook</h4>
+          <div id="forecast" class="forecast"></div>
+          <div id="weatherAlert" class="list mt-md"></div>
+        </div>
+      </section>
+
+      <!-- CROP CALENDAR -->
+      <section id="calendar" class="page" aria-label="Dynamic Crop Calendar">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">Crop Calendar</h2>
+        </div>
+        <div class="panel">
+          <div class="tabs" id="cropTabs" role="tablist" aria-label="Crops"></div>
+          <div id="calendarBody"></div>
+        </div>
+      </section>
+
+      <!-- MARKET -->
+      <section id="market" class="page" aria-label="Mandi and Market">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">Mandi &amp; Market</h2>
+        </div>
+        <div class="panel">
+          <span class="pill pill-info">External official portals</span>
+          <h3>📈 Market Price Resources</h3>
+          <p class="muted">Live mandi prices are not yet synced to mOne. Links below open official government portals in a new tab.</p>
+          <div id="marketList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- NOTICES -->
+      <section id="notices" class="page" aria-label="Scheme Board and Notices">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">Scheme Board</h2>
+        </div>
+        <div class="panel">
+          <span class="pill pill-info">Official external links</span>
+          <h3>📢 Government Schemes &amp; Portals</h3>
+          <p class="muted">Community announcements and moderated village submissions will arrive once the Cloudflare D1 backend is connected.</p>
+          <div id="noticeList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- EMERGENCY -->
+      <section id="emergency" class="page" aria-label="Emergency Broadcast">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">Emergency</h2>
+        </div>
+        <div class="panel">
+          <h3>🚨 High-Priority Board</h3>
+          <p class="muted">Always cross-check critical information with official emergency services.</p>
+          <div id="broadcastList" class="list"></div>
+          <button type="button" id="notifyBtn" class="secondary mt-md">🔔 Check notification permission</button>
+        </div>
+      </section>
+
+      <!-- SOCIAL -->
+      <section id="social" class="page" aria-label="Social Corner">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">Social Corner</h2>
+        </div>
+        <div class="panel">
+          <div id="socialList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="about" class="page" aria-label="About Merahi">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">About Merahi</h2>
+        </div>
+        <div class="panel">
+          <h2>मेरही • Merahi</h2>
+          <p class="muted">A farming village in Hasanpura block, Siwan district, Bihar. mOne is deployed independently so the existing Merahi Village website stays untouched.</p>
+          <div id="aboutFacts" class="list mt-sm"></div>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section id="contact" class="page" aria-label="Contact and Map">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">Contact &amp; Map</h2>
+        </div>
+        <div class="panel">
+          <h3>☎️ Merahi Village Community</h3>
+          <p>Merahi, Hasanpura, Siwan, Bihar – 841240, India</p>
+          <p><a href="mailto:merahivillage@gmail.com">merahivillage@gmail.com</a></p>
+          <div class="mapbox" id="mapContainer">
+            <p class="muted">Map is loaded only on request to save mobile data and protect privacy (avoids sending your IP to OpenStreetMap automatically).</p>
+            <button type="button" id="loadMapBtn" class="primary">🗺️ Load interactive map</button>
+          </div>
+          <a class="secondary inline-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=26.0720443,84.4041343">Open directions in Google Maps ↗</a>
+        </div>
+      </section>
+
+      <!-- PROFILE & SETTINGS -->
+      <section id="profile" class="page" aria-label="Profile and Settings">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">Profile &amp; Settings</h2>
+        </div>
+        <div class="panel">
+          <span class="pill">Guest Mode</span>
+          <h3>👤 No account required</h3>
+          <p class="muted">You are browsing as a Guest. Crop drafts, farm expenses, theme and language stay strictly on this device. Optional accounts and sync will arrive in a later phase with explicit consent.</p>
+        </div>
+
+        <div class="panel">
+          <h3>⚙️ Preferences</h3>
+          <div class="settings-row">
+            <div>
+              <b>Language</b>
+              <p class="small-note">English / हिन्दी UI labels</p>
+            </div>
+            <button type="button" id="settingsLangBtn" class="secondary">Switch to हिन्दी</button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <b>Appearance</b>
+              <p class="small-note">Light or dark theme</p>
+            </div>
+            <button type="button" id="settingsThemeBtn" class="secondary">Dark mode</button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <b>Text size</b>
+              <p class="small-note">Easier reading on small phones</p>
+            </div>
+            <button type="button" id="textSizeBtn" class="secondary">Large text</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>🔐 Your Local Data Controls</h3>
+          <p class="muted">Export or delete all local drafts and expenses stored on this device. Note: the admin console is intentionally NOT bundled inside the public app or APK.</p>
+          <div class="row row-start mt-sm">
+            <button type="button" id="exportDataBtn" class="secondary">⬇ Export Local Data (JSON)</button>
+            <button type="button" id="deleteDataBtn" class="danger-btn">🗑 Delete Local Data</button>
+          </div>
+          <div id="confirmDeleteBox" class="list-item callout-danger mt-md hidden">
+            <b>Confirm delete?</b>
+            <p>This permanently deletes your local crop drafts, expenses, and preferences on this device.</p>
+            <div class="row row-start mt-sm">
+              <button type="button" id="confirmDeleteYes" class="danger-btn">Yes, delete everything</button>
+              <button type="button" id="confirmDeleteNo" class="secondary">Cancel</button>
+            </div>
+          </div>
+          <p class="small-note mt-md">App version: <span id="appVersionText">1.0.0-phase1</span></p>
+        </div>
+
+        <div class="panel">
+          <div class="row">
+            <b>Privacy, Terms &amp; Disclaimers</b>
+            <button type="button" class="secondary" data-nav="legal">Read Legal →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEGAL -->
+      <section id="legal" class="page" aria-label="Privacy Policy, Terms and Disclaimers">
+        <div class="back">
+          <button type="button" class="back-btn" data-nav="home">← Home</button>
+          <h2 class="page-title">Privacy &amp; Legal</h2>
+        </div>
+        <div class="panel">
+          <h3>Privacy Notice (Plain Language)</h3>
+          <p class="muted">mOne is guest-first and does not require sign-in. Preferences, crop drafts, GPS field measurements, and expense notes are stored locally on your device in browser/app storage and are NOT silently uploaded.</p>
+          <p class="muted">When you open Weather, the app requests forecast data for Merahi's village coordinates (via mOne's Cloudflare Worker when deployed, or Open-Meteo as fallback). When you press "Load interactive map", OpenStreetMap loads and receives your network request. Cloud AI Plant Scan is disabled until our Cloudflare Worker proxy is enabled with consent and zero long-term image retention.</p>
+          <h3>Terms &amp; Acceptable Use</h3>
+          <p class="muted">Use mOne responsibly. Do not abuse public endpoints, upload unlawful content, or impersonate others. External government portals and map services have their own terms and privacy policies.</p>
+          <h3>Important Disclaimers</h3>
+          <p class="muted">mOne provides informational assistance — NOT professional medical, veterinary, agronomic, legal, financial, or land-survey advice. AI plant scan results can be wrong and must never be used alone for food, medicinal, or toxic-plant decisions. Verify pesticide/fertilizer rates, scheme eligibility, emergency instructions, and market prices with authorized local experts and official portals.</p>
+          <h3>Contact &amp; Grievance</h3>
+          <p class="muted">Questions, data requests, or content corrections: <a href="mailto:merahivillage@gmail.com">merahivillage@gmail.com</a>. Formal legal review against applicable Indian privacy (DPDP Act 2023), IT, and consumer rules is required before public production release.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      © 2026 Merahi Village • mOne • Sharmaji Technology Media
+    </footer>
+
+    <nav class="nav glass" aria-label="Primary navigation">
+      <button type="button" data-nav="home" class="active" aria-current="page">
+        <span class="ni" aria-hidden="true">⌂</span><span data-i18n="navHome">Home</span>
+      </button>
+      <button type="button" data-nav="explore">
+        <span class="ni" aria-hidden="true">📍</span><span data-i18n="navExplore">Explore</span>
+      </button>
+      <button type="button" data-nav="scan">
+        <span class="ni" aria-hidden="true">📷</span><span data-i18n="navScan">Scan</span>
+      </button>
+      <button type="button" data-nav="farming">
+        <span class="ni" aria-hidden="true">🌾</span><span data-i18n="navFarming">Farming</span>
+      </button>
+      <button type="button" data-nav="profile">
+        <span class="ni" aria-hidden="true">👤</span><span data-i18n="navProfile">Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="utils.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
